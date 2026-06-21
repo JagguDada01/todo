@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Note</title>
+    <style>
+        :root{
+            --bg: #f8f9fa;
+            --bg-2: #ffffff;
+            --ink: #202124;
+            --muted: #5f6368;
+            --line: rgba(60,64,67,.12);
+            --accent: #fbbc04;
+            --accent-2: #34a853;
+            --accent-3: #1a73e8;
+            --accent-4: #ea4335;
+            --shadow: 0 8px 24px rgba(60,64,67,.16);
+        }
+
+        *{
+            margin:0;
+            padding:0;
+            box-sizing:border-box;
+            font-family:"Inter","Segoe UI",sans-serif;
+        }
+
+        body{
+            min-height:100vh;
+            display:grid;
+            place-items:center;
+            color:var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(251,188,4,.12), transparent 18%),
+                radial-gradient(circle at top right, rgba(26,115,232,.08), transparent 16%),
+                linear-gradient(180deg, var(--bg) 0%, #f3f4f6 100%);
+            padding:24px;
+        }
+
+        .edit-card{
+            width:min(560px, 100%);
+            background:var(--bg-2);
+            border:1px solid var(--line);
+            border-radius:24px;
+            box-shadow:var(--shadow);
+            overflow:hidden;
+            position:relative;
+        }
+
+        .edit-card::before{
+            content:"";
+            position:absolute;
+            inset:0 0 auto 0;
+            height:6px;
+            background:linear-gradient(90deg, var(--accent) 0 26%, var(--accent-2) 26% 52%, var(--accent-3) 52% 78%, var(--accent-4) 78% 100%);
+        }
+
+        .edit-content{
+            padding:40px 32px 34px;
+        }
+
+        .edit-kicker{
+            display:inline-flex;
+            align-items:center;
+            gap:8px;
+            margin-bottom:16px;
+            padding:6px 12px;
+            border-radius:999px;
+            background:#feefc3;
+            color:#7a4c00;
+            font-size:12px;
+            font-weight:700;
+            letter-spacing:.08em;
+            text-transform:uppercase;
+        }
+
+        h1{
+            margin-bottom:22px;
+            font-size:clamp(1.6rem, 4vw, 2.2rem);
+            line-height:1.15;
+            letter-spacing:-.03em;
+            word-break:break-word;
+        }
+
+        form{
+            display:flex;
+            gap:12px;
+            padding:14px;
+            background:#fff;
+            border:1px solid var(--line);
+            border-radius:18px;
+            box-shadow:0 1px 3px rgba(60,64,67,.08);
+        }
+
+        input[type="text"]{
+            flex:1;
+            height:52px;
+            border:none;
+            border-radius:14px;
+            padding:0 16px;
+            font-size:16px;
+            color:var(--ink);
+            background:#f8f9fa;
+            outline:none;
+            transition:box-shadow .2s ease, background .2s ease;
+        }
+
+        input[type="text"]:focus{
+            box-shadow:0 0 0 3px rgba(26,115,232,.12);
+            background:#fafcff;
+        }
+
+        button[type="submit"]{
+            width:140px;
+            height:52px;
+            border:none;
+            border-radius:14px;
+            background:var(--accent);
+            color:#3c4043;
+            font-size:16px;
+            font-weight:700;
+            cursor:pointer;
+            transition:transform .18s ease, filter .18s ease, box-shadow .18s ease;
+        }
+
+        button[type="submit"]:hover{
+            transform:translateY(-1px);
+            filter:brightness(.98);
+            box-shadow:0 4px 10px rgba(60,64,67,.12);
+        }
+
+        @media (max-width: 640px){
+            body{
+                padding:16px;
+            }
+
+            .edit-content{
+                padding:30px 20px 24px;
+            }
+
+            form{
+                flex-direction:column;
+            }
+
+            button[type="submit"]{
+                width:100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <section class="edit-card">
+        <div class="edit-content">
+            <div class="edit-kicker">Edit Note</div>
+            <h1><%=data.message%></h1>
+            <form action="/update/<%=data._id%>" method="POST">
+                <input type="text" name="message">
+                <button type="submit">update</button>
+            </form>
+        </div>
+    </section>
+</body>
+</html>

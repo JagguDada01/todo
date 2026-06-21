@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todo App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<style>
+    :root{
+        --bg: #f8f9fa;
+        --bg-2: #ffffff;
+        --ink: #202124;
+        --muted: #5f6368;
+        --line: rgba(60,64,67,.12);
+        --card: #ffffff;
+        --accent: #fbbc04;
+        --accent-2: #34a853;
+        --accent-3: #1a73e8;
+        --accent-4: #ea4335;
+        --shadow: 0 8px 24px rgba(60,64,67,.16);
+    }
+    *{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Inter", "Segoe UI", sans-serif;
+}
+
+body{
+    min-height:100vh;
+    color:var(--ink);
+    background:
+        radial-gradient(circle at top left, rgba(251,188,4,.12), transparent 18%),
+        radial-gradient(circle at top right, rgba(26,115,232,.08), transparent 16%),
+        linear-gradient(180deg, var(--bg) 0%, #f3f4f6 100%);
+}
+.container{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:stretch;
+    padding:0;
+}
+
+.todo-card{
+    width:100%;
+    min-height:100vh;
+    background:var(--bg);
+    border:none;
+    border-radius:0;
+    padding:0;
+    box-shadow:none;
+    position:relative;
+    overflow:hidden;
+}
+
+.todo-card::before{
+    content:"";
+    position:absolute;
+    inset:0 0 auto 0;
+    height:6px;
+    background:linear-gradient(90deg, var(--accent) 0 26%, var(--accent-2) 26% 52%, var(--accent-3) 52% 78%, #ea4335 78% 100%);
+    pointer-events:none;
+}
+
+.shell{
+    display:grid;
+    grid-template-columns:240px minmax(0, 1fr);
+    min-height:100vh;
+}
+
+.sidebar{
+    background:#fff;
+    border-right:1px solid var(--line);
+    padding:14px 10px;
+}
+
+.app-brand{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    padding:8px 12px 18px;
+    color:var(--ink);
+    font-weight:600;
+    font-size:22px;
+}
+
+.app-brand-mark{
+    width:34px;
+    height:34px;
+    display:grid;
+    place-items:center;
+    border-radius:10px;
+    background:linear-gradient(135deg, var(--accent) 0%, #ffd54f 100%);
+    color:#5f6368;
+    font-size:18px;
+}
+
+.nav-list{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    margin-top:4px;
+}
+
+.nav-item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    height:44px;
+    padding:0 16px;
+    border-radius:0 22px 22px 0;
+    color:#3c4043;
+    font-size:14px;
+    font-weight:500;
+}
+
+.nav-item.active{
+    background:#feefc3;
+}
+
+.nav-icon{
+    width:20px;
+    text-align:center;
+    font-size:16px;
+    color:#5f6368;
+}
+
+.main{
+    min-width:0;
+    padding:18px 24px 28px;
+}
+
+.appbar{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:18px;
+}
+
+.appbar .search-wrap{
+    flex:1;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    height:48px;
+    padding:0 18px;
+    background:#f1f3f4;
+    border-radius:8px;
+    color:#5f6368;
+}
+
+.appbar .search-wrap input{
+    flex:1;
+    border:none;
+    background:transparent;
+    outline:none;
+    font-size:16px;
+    color:var(--ink);
+}
+
+.topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    margin:4px 0 18px;
+}
+
+.topbar-left,
+.topbar-right{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.icon-btn{
+    width:42px;
+    height:42px;
+    display:grid;
+    place-items:center;
+    border:none;
+    border-radius:50%;
+    background:#f1f3f4;
+    color:#5f6368;
+    cursor:pointer;
+    font-size:18px;
+    transition:background .18s ease, transform .18s ease, box-shadow .18s ease, color .18s ease;
+}
+
+.icon-btn:hover{
+    background:#e8eaed;
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(60,64,67,.12);
+}
+
+.header{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:14px;
+    padding:0 4px 12px;
+}
+
+.header .brand{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+.header h1{
+    font-size:clamp(1.5rem, 3vw, 1.9rem);
+    color:var(--ink);
+    font-weight:600;
+    letter-spacing:-.02em;
+    line-height:1.1;
+}
+
+.header p{
+    color:var(--muted);
+    font-size:15px;
+    max-width:48ch;
+}
+
+.input-box{
+    display:flex;
+    gap:15px;
+    margin-bottom:16px;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:12px 16px;
+    box-shadow:0 1px 3px rgba(60,64,67,.08);
+}
+
+.input-box input{
+    flex:1;
+    height:48px;
+    border:none;
+    border-radius:12px;
+    padding:0 14px;
+    font-size:16px;
+    outline:none;
+    background:transparent;
+    transition:box-shadow .2s ease, transform .2s ease, background .2s ease;
+}
+
+.input-box input:focus{
+    box-shadow:0 0 0 3px rgba(26,115,232,.12);
+    background:#fafcff;
+}
+
+.input-box button{
+    width:130px;
+    border:none;
+    background:var(--accent);
+    color:#3c4043;
+    border-radius:14px;
+    cursor:pointer;
+    font-size:16px;
+    font-weight:600;
+    transition:transform .2s ease, box-shadow .2s ease, filter .2s ease;
+    box-shadow:none;
+}
+
+.input-box button:hover{
+    transform:translateY(-1px);
+    filter:brightness(.98);
+}
+
+.task-wrapper{
+    max-height:none;
+    overflow-y:auto;
+}
+
+.task-list{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+    gap:16px;
+    align-items:start;
+}
+
+.task-empty{
+    display:grid;
+    place-items:center;
+    min-height:180px;
+    padding:28px;
+    text-align:center;
+    color:var(--muted);
+    border:1px dashed rgba(60,64,67,.18);
+    border-radius:18px;
+    background:#fff;
+}
+
+.task-empty strong{
+    display:block;
+    margin-bottom:8px;
+    color:var(--ink);
+    font-size:18px;
+}
+
+.task{
+    position:relative;
+    padding:16px 16px 16px 18px;
+    background:var(--card);
+    border-radius:8px;
+    border:1px solid rgba(60,64,67,.12);
+    box-shadow:0 1px 3px rgba(60,64,67,.12);
+    font-size:15px;
+    font-weight:400;
+    color:#3c4043;
+    line-height:1.6;
+    word-break:break-word;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    overflow:hidden;
+    min-height:120px;
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+}
+
+.task:nth-child(5n + 1){
+    background:linear-gradient(180deg, #fff8e1 0%, #fffdf5 100%);
+}
+
+.task:nth-child(5n + 2){
+    background:linear-gradient(180deg, #e8f0fe 0%, #f8fbff 100%);
+}
+
+.task:nth-child(5n + 3){
+    background:linear-gradient(180deg, #e6f4ea 0%, #f8fdf9 100%);
+}
+
+.task:nth-child(5n + 4){
+    background:linear-gradient(180deg, #fce8e6 0%, #fff9f8 100%);
+}
+
+.task:nth-child(5n + 5){
+    background:linear-gradient(180deg, #f3e8fd 0%, #fcf8ff 100%);
+}
+
+.task--pinned{
+    border-top:4px solid var(--accent);
+}
+
+.task::before{
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    width:6px;
+    background:linear-gradient(180deg, var(--accent), #f9ab00);
+    border-radius:18px 0 0 18px;
+}
+
+.task:nth-child(5n + 2)::before{
+    background:linear-gradient(180deg, #1a73e8, #5b9aff);
+}
+
+.task:nth-child(5n + 3)::before{
+    background:linear-gradient(180deg, #34a853, #7fdc9f);
+}
+
+.task:nth-child(5n + 4)::before{
+    background:linear-gradient(180deg, #ea4335, #ff7a6f);
+}
+
+.task:nth-child(5n + 5)::before{
+    background:linear-gradient(180deg, #a142f4, #c58af9);
+}
+
+.task::after{
+    content:"";
+    position:absolute;
+    right:12px;
+    top:12px;
+    width:12px;
+    height:12px;
+    border-radius:50%;
+    background:rgba(95,99,104,.10);
+    box-shadow:0 0 0 8px rgba(95,99,104,.04);
+    pointer-events:none;
+}
+
+.task:hover{
+    transform:translateY(-2px);
+    box-shadow:0 6px 16px rgba(60,64,67,.14);
+    border-color:rgba(60,64,67,.18);
+}
+
+.task:hover .task-delete{
+    opacity:1;
+    transform:scale(1);
+}
+
+.task-meta{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    width:max-content;
+    margin:0 0 12px;
+    padding:4px 10px;
+    border-radius:999px;
+    background:rgba(255,255,255,.72);
+    color:#5f6368;
+    font-size:12px;
+    font-weight:600;
+    letter-spacing:.04em;
+    text-transform:uppercase;
+}
+
+.task-text{
+    color:#202124;
+    font-size:15px;
+    line-height:1.65;
+    white-space:pre-wrap;
+}
+
+.task:nth-child(5n + 1) .task-meta{
+    color:#a15b00;
+}
+
+.task:nth-child(5n + 2) .task-meta{
+    color:#1a5fd0;
+}
+
+.task:nth-child(5n + 3) .task-meta{
+    color:#217a3a;
+}
+
+.task:nth-child(5n + 4) .task-meta{
+    color:#c5221f;
+}
+
+.task:nth-child(5n + 5) .task-meta{
+    color:#8e24aa;
+}
+
+.task--pinned .task-meta{
+    background:rgba(251,188,4,.16);
+    color:#7a4c00;
+}
+
+.task-actions{
+    position:absolute;
+    right:12px;
+    top:12px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    opacity:0;
+    transform:translateY(2px);
+    transition:opacity .18s ease, transform .18s ease;
+}
+
+.task-action{
+    width:30px;
+    height:30px;
+    display:grid;
+    place-items:center;
+    border:none;
+    border-radius:50%;
+    background:rgba(255,255,255,.94);
+    color:#5f6368;
+    cursor:pointer;
+    font-size:16px;
+    text-decoration:none;
+    box-shadow:0 2px 6px rgba(60,64,67,.12);
+    transition:transform .18s ease, background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+
+.task-action:hover{
+    background:#fff;
+    color:#202124;
+    transform:translateY(-1px);
+    box-shadow:0 4px 10px rgba(60,64,67,.14);
+}
+
+.task:hover .task-actions{
+    opacity:1;
+    transform:none;
+}
+
+.note-composer{
+    margin-bottom:22px;
+}
+
+.note-composer .input-box{
+    margin-bottom:0;
+}
+
+.note-composer .input-box button{
+    width:98px;
+}
+
+.task-wrapper::-webkit-scrollbar{
+    width:8px;
+}
+
+.task-wrapper::-webkit-scrollbar-thumb{
+    background:rgba(95,99,104,.28);
+    border-radius:999px;
+}
+
+@media(max-width:768px){
+
+    .todo-card{
+        width:100%;
+        min-height:100vh;
+    }
+
+    .shell{
+        grid-template-columns:1fr;
+    }
+
+    .sidebar{
+        display:none;
+    }
+
+    .main{
+        padding:16px;
+    }
+
+    .appbar{
+        margin-bottom:14px;
+        flex-wrap:wrap;
+    }
+
+    .topbar{
+        margin-top:0;
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .header{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .input-box{
+        flex-direction:column;
+        padding:12px;
+    }
+
+    .input-box button{
+        width:100%;
+        height:55px;
+    }
+
+    .task{
+        min-height:auto;
+        padding:16px 16px 16px 18px;
+    }
+
+    .task-actions{
+        opacity:1;
+        transform:none;
+    }
+
+}
+
+</style>
+<body>
+
+<div class="container">
+    <div class="todo-card">
+        <div class="shell">
+            <aside class="sidebar">
+                <div class="app-brand">
+                    <div class="app-brand-mark">☰</div>
+                    <span>Keep</span>
+                </div>
+                <div class="nav-list">
+                    <div class="nav-item active"><span class="nav-icon">☰</span> Notes</div>
+                    <div class="nav-item"><span class="nav-icon">⏰</span> Reminders</div>
+                    <div class="nav-item"><span class="nav-icon">🏷</span> Labels</div>
+                    <div class="nav-item"><span class="nav-icon">🗄</span> Archive</div>
+                    <div class="nav-item"><span class="nav-icon">🗑</span> Trash</div>
+                </div>
+            </aside>
+
+            <main class="main">
+                <div class="appbar">
+                    <button type="button" class="icon-btn" aria-label="Menu">☰</button>
+                    <div class="search-wrap">
+                        <span>⌕</span>
+                        <input type="text" placeholder="Search" aria-label="Search notes">
+                    </div>
+                    <button type="button" class="icon-btn" aria-label="Refresh">↻</button>
+                    <button type="button" class="icon-btn" aria-label="Settings">⚙</button>
+                    <button type="button" class="icon-btn" aria-label="Apps">◫</button>
+                    <button type="button" class="icon-btn" aria-label="Account">◉</button>
+                </div>
+
+                <div class="header">
+                    <div class="brand">
+                        <h1>Keep</h1>
+                        <p>Take notes, make lists, and keep everything in one place.</p>
+                    </div>
+                </div>
+
+                <div class="todo-app">
+                    <div class="note-composer">
+                        <form action="/google_keep" method="POST" class="input-box">
+                            <input
+                                type="text"
+                                name="message"
+                                placeholder="Take a note..."
+                                required
+                            >
+
+                            <button type="submit">Add</button>
+                        </form>
+                    </div>
+
+                    <div class="task-wrapper">
+                        <div class="task-list">
+                            <% if (alltasks && alltasks.length > 0) { %>
+                                <% alltasks.forEach((element, index) => { %>
+                                    <div class="task <%= index === 0 ? 'task--pinned' : '' %>">
+                                        <div class="task-meta"><%= index === 0 ? 'Pinned' : 'Note' %> <%= index + 1 %></div>
+                                        <div class="task-text"><%= element.message %></div>
+
+                                        <div class="task-actions" aria-label="Note actions">
+                                            <a class="task-action task-delete" href="/delete/<%=element._id%>" aria-label="Delete note" title="Delete note">×</a>
+                                            <a class="task-action task-edit" href="/edit/<%=element._id%>" aria-label="Edit note" title="Edit note">📝</a>
+                                        </div>
+                                        
+                                    </div>
+                                <% }) %>
+                            <% } else { %>
+                                <div class="task-empty">
+                                    <div>
+                                        <strong>No notes yet</strong>
+                                        Add your first note above to see it appear here.
+                                    </div>
+                                </div>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+</div>
+</body>
+</html>
